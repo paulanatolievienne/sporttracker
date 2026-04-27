@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node node_modules*)",
+      "Bash(npm run dev*)",
+      "Bash(npm run build*)",
+      "Bash(npm run lint*)",
+      "Bash(npm install*)",
+      "Bash(npm ci*)",
+      "PowerShell(node *)",
+      "PowerShell($env*)",
+      "PowerShell(cd *)",
+      "PowerShell(Get-*)"
+    ],
+    "deny": []
+  }
+}

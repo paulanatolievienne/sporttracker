@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+/* ── Light mode (default) ──────────────────────────────────────────────────── */
+:root {
+  color-scheme: light;
+  /* 3-level hierarchy: base (gray page) → surface (panels/sidebar) → card (white pop-out) */
+  --bg-base:     #e8edf3;
+  --bg-surface:  #f2f5f8;
+  --bg-card:     #ffffff;
+  --bg-hover:    #dde3ec;
+  --border:      #c8d0db;
+  --border-l:    #b0bbc9;
+  --text-pri:    #0f1117;
+  --text-sec:    #45515f;
+  --text-muted:  #7e8fa3;
+  --sb-track:    #e0e6ee;
+  --sb-thumb:    #b0bbc9;
+  --chart-grid:  #d4dce8;
+  --chart-tip-bg: #ffffff;
+  --chart-tip-bd: #c8d0db;
+}
+
+/* ── Dark mode ─────────────────────────────────────────────────────────────── */
+html.dark {
+  color-scheme: dark;
+  /* 3-level hierarchy: base (deepest) → surface (sidebar/panels) → card (elevated) */
+  --bg-base:     #0d0e11;
+  --bg-surface:  #15161c;
+  --bg-card:     #1d1e27;
+  --bg-hover:    #24252f;
+  --border:      #2c2e3d;
+  --border-l:    #3a3d50;
+  --text-pri:    #eeeef5;
+  --text-sec:    #8e91a8;
+  --text-muted:  #565870;
+  --sb-track:    #15161c;
+  --sb-thumb:    #3a3d50;
+  --chart-grid:  #252735;
+  --chart-tip-bg: #1d1e27;
+  --chart-tip-bd: #2c2e3d;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+  background-color: var(--bg-base);
+  color: var(--text-pri);
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: var(--sb-track); }
+::-webkit-scrollbar-thumb { background: var(--sb-thumb); border-radius: 2px; }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Recharts overrides */
+.recharts-cartesian-grid-horizontal line,
+.recharts-cartesian-grid-vertical line {
+  stroke: var(--chart-grid);
+}
+.recharts-tooltip-wrapper .recharts-default-tooltip {
+  background: var(--chart-tip-bg) !important;
+  border: 1px solid var(--chart-tip-bd) !important;
+  border-radius: 8px !important;
+}
