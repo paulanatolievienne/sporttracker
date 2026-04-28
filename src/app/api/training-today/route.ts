@@ -31,8 +31,8 @@ export async function GET() {
     const profile = profileRes.data?.coach_profile;
 
     const RUNNING_TYPES = ['running', 'trail_running', 'treadmill_running', 'indoor_running', 'track_running'];
-    const STRENGTH_UPPER = ['strength_training', 'weight_training'];
-    const STRENGTH_LOWER = ['cycling', 'leg_press', 'lower_body'];
+    const STRENGTH_UPPER = ['strength_training', 'weight_training', 'functional_training', 'gym_activities', 'fitness_equipment', 'bouldering', 'indoor_climbing'];
+    const STRENGTH_LOWER = ['cycling', 'leg_press', 'lower_body', 'indoor_cycling', 'virtual_ride'];
 
     const fmt = (a: any) => {
       const date = a.start_time.substring(0, 10);
@@ -65,31 +65,36 @@ export async function GET() {
       messages: [
         {
           role: 'system',
-          content: `Tu es le coach de ${name}. Ton rôle est de recommander la séance du jour.
+          content: `Tu es le coach de ${name}. Détermine la séance du jour en suivant STRICTEMENT ce cycle :
+course → muscu_haut → course → muscu_bas → repos → (répéter)
 
-Programme cible : alterner course à pied et musculation (haut du corps / bas du corps), avec 1 jour de repos tous les 4 séances. Schéma : course → muscu haut → course → muscu bas → repos → (répéter).
+RÈGLE ABSOLUE : regarde la DERNIÈRE activité dans la liste (date la plus récente). La séance d'aujourd'hui est OBLIGATOIREMENT la suivante dans le cycle :
+- Si dernière = course → aujourd'hui = muscu_haut
+- Si dernière = muscu_haut → aujourd'hui = course
+- Si dernière = muscu_bas → aujourd'hui = repos OU course selon nb séances
+- Si dernière = repos → aujourd'hui = course
+NE JAMAIS répéter deux fois la même séance consécutive.
 
+Adapte uniquement la durée/intensité selon la récupération (HRV, Body Battery).
 Objectif : ${objectif}${echeance ? ` (échéance : ${echeance})` : ''}.
 
-Analyse les entraînements récents, détermine où ${name} en est dans le cycle, adapte en fonction de la récupération du jour.
-
-Retourne UNIQUEMENT un JSON valide avec ces champs :
+Retourne UNIQUEMENT un JSON valide :
 - session_type : "run" | "upper_body" | "lower_body" | "rest"
-- title : string (ex: "Course Zone 2", "Muscu haut du corps", "Repos actif")
-- duration_min : integer (durée suggérée en minutes)
-- intensity : string (ex: "Modérée — Zone 2", "Haute — Force maximale", "Légère")
-- details : string (1-2 phrases : ce qu'il faut faire concrètement)
-- reason : string (1 phrase : pourquoi cette séance aujourd'hui)`,
+- title : string
+- duration_min : integer
+- intensity : string
+- details : string (1-2 phrases concrètes)
+- reason : string (1 phrase, mentionne la dernière séance et le cycle)`,
         },
         {
           role: 'user',
           content: `Aujourd'hui : ${today}
 Récupération : ${recoveryText}
 
-Activités récentes (14 derniers jours) :
+Activités récentes (les plus récentes en premier) :
 ${recentActsText}
 
-Quelle séance pour aujourd'hui ?`,
+Quelle est la prochaine séance dans le cycle ?`,
         },
       ],
       maxTokens: 300,

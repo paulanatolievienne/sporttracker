@@ -3,14 +3,14 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { LayoutDashboard, Utensils, Dumbbell, Moon, Bot } from 'lucide-react';
+import { LayoutDashboard, Utensils, Dumbbell, CalendarDays, Bot } from 'lucide-react';
 
 const items = [
   { href: '/dashboard', label: 'Accueil',  icon: LayoutDashboard },
   { href: '/nutrition', label: 'Nutri',    icon: Utensils },
   { href: '/chat',      label: 'Coach',    icon: Bot,             primary: true },
   { href: '/training',  label: 'Sport',    icon: Dumbbell },
-  { href: '/sleep',     label: 'Sommeil',  icon: Moon },
+  { href: '/calendar',  label: 'Agenda',   icon: CalendarDays },
 ];
 
 export function MobileNav() {

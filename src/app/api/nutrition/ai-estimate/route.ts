@@ -19,14 +19,20 @@ export async function POST(req: NextRequest) {
         },
         {
           role: 'user',
-          content: `Donne une estimation nutritionnelle réaliste pour ce repas pour une personne adulte active (sportif endurance).
+          content: `Estimation nutritionnelle pour CE SEUL REPAS (pas la journée).
 
 Repas : "${description}"
+
+RÈGLES :
+- Portions standard d'un repas ordinaire (pas maximal)
+- Un repas normal = 400-800 kcal. Dépasser 1000 kcal = repas vraiment copieux
+- Si les quantités ne sont pas précisées, utilise des portions habituelles (ex: 150g de viande, 100g de riz cru)
+- Ne cumule pas les calories comme si c'était plusieurs repas
 
 Format de réponse (JSON uniquement) :
 {"calories": number, "protein_g": number, "carbs_g": number, "fat_g": number}
 
-Arrondis à l'entier. Sois précis selon la description (si quantité précisée, utilise-la).`,
+Arrondis à l'entier.`,
         },
       ],
     });

@@ -19,14 +19,20 @@ export async function POST(req: NextRequest) {
           content: [
             {
               type: 'text',
-              text: `Tu es un expert en nutrition sportive. Analyse ce repas et retourne UNIQUEMENT un objet JSON valide (sans markdown, sans texte avant ou après) avec ces champs :
-- meal_name : string, nom du repas en français (ex: "Poulet riz brocolis")
-- calories : integer, estimation kcal
-- protein_g : integer, protéines en grammes
-- carbs_g : integer, glucides en grammes
-- fat_g : integer, lipides en grammes
+              text: `Tu es un expert en nutrition sportive. Analyse la photo et estime les macros de CE SEUL REPAS (pas la journée entière).
 
-Profil : sportif 65kg, entraînement endurance/force. Sois réaliste sur les portions visibles.`,
+RÈGLES IMPORTANTES :
+- Évalue la portion VISIBLE dans l'assiette, pas une portion théorique maximale
+- Un repas normal fait 400-800 kcal. Dépasser 1000 kcal est rare (gros plat copieux)
+- Ne surestime pas les quantités : une poignée de riz cuit ≈ 150g, un filet de poulet ≈ 150g
+- Profil : adulte sportif, portions habituelles d'un repas quotidien
+
+Retourne UNIQUEMENT un JSON valide :
+- meal_name : string (nom court en français)
+- calories : integer (kcal pour la portion visible)
+- protein_g : integer
+- carbs_g : integer
+- fat_g : integer`,
             },
             {
               type: 'image_url',

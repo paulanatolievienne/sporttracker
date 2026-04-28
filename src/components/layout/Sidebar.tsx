@@ -15,6 +15,8 @@ import {
   Upload,
   FileText,
   Bot,
+  Scale,
+  CalendarDays,
 } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -22,7 +24,9 @@ const secondaryItems = [
   { href: '/dashboard',  label: 'Dashboard',      icon: LayoutDashboard },
   { href: '/report',     label: 'Rapport',         icon: FileText },
   { href: '/nutrition',  label: 'Nutrition',       icon: Utensils },
+  { href: '/weight',     label: 'Poids',           icon: Scale },
   { href: '/training',   label: 'Entraînements',   icon: Dumbbell },
+  { href: '/calendar',   label: 'Calendrier',      icon: CalendarDays },
   { href: '/sleep',      label: 'Sommeil',         icon: Moon },
   { href: '/habits',     label: 'Habitudes',       icon: CheckSquare },
   { href: '/stats',      label: 'Stats',           icon: BarChart2 },

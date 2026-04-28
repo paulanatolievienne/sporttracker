@@ -11,6 +11,7 @@ export async function GET() {
       .from('chat_messages')
       .select('id, role, content, created_at')
       .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
       .limit(60);
 
     if (error) throw new Error(error.message);
@@ -38,9 +39,15 @@ export async function POST(req: NextRequest) {
 
     if (valid.length === 0) return NextResponse.json({ ok: true });
 
+    // Timestamps explicites pour garantir l'ordre user→assistant même en batch
+    const now = Date.now();
     const { error } = await (supabase as any)
       .from('chat_messages')
-      .insert(valid.map(m => ({ role: m.role, content: m.content.trim() })));
+      .insert(valid.map((m, i) => ({
+        role: m.role,
+        content: m.content.trim(),
+        created_at: new Date(now + i * 200).toISOString(),
+      })));
 
     if (error) return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
     return NextResponse.json({ ok: true });
