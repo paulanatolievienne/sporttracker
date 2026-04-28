@@ -5,7 +5,7 @@ import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 type Plan = {
-  session_type: 'run' | 'upper_body' | 'lower_body' | 'rest';
+  session_type: 'run_ef' | 'run_interval' | 'upper_body' | 'rest';
   title: string;
   duration_min: number | null;
   intensity: string | null;
@@ -14,23 +14,23 @@ type Plan = {
 };
 
 const SESSION_CONFIG = {
-  run: {
+  run_ef: {
     emoji: '🏃',
-    label: 'Course',
+    label: 'Course EF',
     color: 'text-emerald-400',
     bg: 'bg-emerald-500/10 border-emerald-500/20',
     bar: '#22c55e',
   },
-  upper_body: {
-    emoji: '💪',
-    label: 'Muscu haut',
+  run_interval: {
+    emoji: '⚡',
+    label: 'Course Fractionné',
     color: 'text-blue-400',
     bg: 'bg-blue-500/10 border-blue-500/20',
     bar: '#3b82f6',
   },
-  lower_body: {
-    emoji: '🦵',
-    label: 'Muscu bas',
+  upper_body: {
+    emoji: '💪',
+    label: 'Muscu haut',
     color: 'text-violet-400',
     bg: 'bg-violet-500/10 border-violet-500/20',
     bar: '#7c3aed',

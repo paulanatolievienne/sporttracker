@@ -6,7 +6,7 @@ import { fr } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import {
   CalendarDays, ChevronLeft, ChevronRight, Unlink, RefreshCw, Link2,
-  Zap, Dumbbell, Moon, Bike
+  Zap, Dumbbell, Moon
 } from 'lucide-react';
 
 type GarminActivity = {
@@ -81,14 +81,15 @@ function GoogleEventBadge({ event }: { event: GoogleEvent }) {
 
 function TrainingEventBadge({ event }: { event: GoogleEvent }) {
   const text = event.summary ?? '';
-  const isRun = text.toLowerCase().includes('course') || text.includes('🏃');
+  const isRunEF = text.toLowerCase().includes('course ef') || text.includes('🏃');
+  const isRunInterval = text.toLowerCase().includes('fractionné') || text.includes('⚡');
+  const isRun = isRunEF || isRunInterval;
   const isUpper = text.toLowerCase().includes('muscu haut') || text.includes('💪');
-  const isLower = text.toLowerCase().includes('muscu bas') || text.includes('🦵');
   const isRest = text.toLowerCase().includes('repos') || text.includes('😴');
 
-  const style = isRun ? ACT_STYLE.run
+  const style = isRunInterval ? 'bg-blue-600/15 text-blue-400 border-blue-600/30'
+    : isRun ? ACT_STYLE.run
     : isUpper ? ACT_STYLE.upper
-    : isLower ? ACT_STYLE.lower
     : isRest ? 'bg-gray-500/15 text-gray-400 border-gray-500/30'
     : 'bg-indigo-500/15 text-indigo-400 border-indigo-500/30';
 
@@ -289,19 +290,19 @@ export function CalendarClient({ activities, initialConnected, today }: Props) {
       <div className="flex items-center gap-3 flex-wrap text-xs text-text-muted">
         <span className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-sm bg-blue-500/40 inline-block" />
-          Course
+          Course EF
         </span>
         <span className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-sm bg-green-500/40 inline-block" />
-          Muscu haut
+          Course Fractionné
         </span>
         <span className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-sm bg-violet-500/40 inline-block" />
-          Muscu bas
+          Muscu haut
         </span>
         <span className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-sm bg-orange-500/40 inline-block" />
-          Autre activité
+          Autre activité Garmin
         </span>
         {connected && (
           <span className="flex items-center gap-1.5">
@@ -411,11 +412,11 @@ export function CalendarClient({ activities, initialConnected, today }: Props) {
                   ? format(parseISO(e.start.dateTime), 'HH:mm')
                   : null;
                 const text = e.summary ?? '';
+                const isRunInterval = text.toLowerCase().includes('fractionn') || text.includes('⚡');
                 const isRun = text.toLowerCase().includes('course') || text.includes('🏃');
                 const isUpper = text.toLowerCase().includes('muscu haut') || text.includes('💪');
-                const isLower = text.toLowerCase().includes('muscu bas') || text.includes('🦵');
-                const iconColor = isRun ? 'text-blue-400' : isUpper ? 'text-green-400' : isLower ? 'text-violet-400' : 'text-gray-400';
-                const Icon = isRun ? Zap : isUpper ? Dumbbell : isLower ? Bike : Moon;
+                const iconColor = isRunInterval ? 'text-blue-400' : isRun ? 'text-emerald-400' : isUpper ? 'text-violet-400' : 'text-gray-400';
+                const Icon = isRunInterval || isRun ? Zap : isUpper ? Dumbbell : Moon;
 
                 return (
                   <li key={e.id} className="flex items-start gap-3">

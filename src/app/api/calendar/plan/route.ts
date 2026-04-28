@@ -7,16 +7,16 @@ import { subDays, format, addDays } from 'date-fns';
 const mistral = new Mistral({ apiKey: process.env.MISTRAL_API_KEY });
 
 const COLORS: Record<string, string> = {
-  run: '7',        // Peacock blue
-  upper_body: '2', // Sage green
-  lower_body: '3', // Grape purple
-  rest: '8',       // Graphite
+  run_ef: '7',        // Peacock blue (endurance fondamentale)
+  run_interval: '9',  // Blueberry (fractionné, plus intense)
+  upper_body: '2',    // Sage green
+  rest: '8',          // Graphite
 };
 
 const LABELS: Record<string, string> = {
-  run: '🏃 Course',
+  run_ef: '🏃 Course EF',
+  run_interval: '⚡ Course Fractionné',
   upper_body: '💪 Muscu haut',
-  lower_body: '🦵 Muscu bas',
   rest: '😴 Repos',
 };
 
@@ -53,13 +53,11 @@ export async function POST() {
 
     const RUNNING_TYPES = ['running', 'trail_running', 'treadmill_running', 'indoor_running', 'track_running'];
     const STRENGTH_UPPER = ['strength_training', 'weight_training', 'functional_training', 'gym_activities', 'fitness_equipment', 'bouldering', 'indoor_climbing'];
-    const STRENGTH_LOWER = ['cycling', 'leg_press', 'lower_body', 'indoor_cycling', 'virtual_ride'];
 
     const fmt = (a: any) => {
       const date = a.start_time.substring(0, 10);
       const type = RUNNING_TYPES.includes(a.activity_type) ? 'course'
         : STRENGTH_UPPER.includes(a.activity_type) ? 'muscu_haut'
-        : STRENGTH_LOWER.includes(a.activity_type) ? 'muscu_bas'
         : a.activity_type;
       const km = a.distance_m ? ` ${(a.distance_m / 1000).toFixed(1)}km` : '';
       const dur = a.duration_s ? ` ${Math.round(a.duration_s / 60)}min` : '';
@@ -85,15 +83,24 @@ export async function POST() {
       messages: [
         {
           role: 'system',
-          content: `Tu es coach sportif. Génère un plan d'entraînement pour les 7 prochains jours (demain inclus) en suivant ce cycle : course → muscu_haut → course → muscu_bas → repos → (répéter).
-RÈGLES :
-- La prochaine séance doit suivre directement la dernière activité (ne jamais répéter).
-- Adapte durée/intensité à la récupération.
+          content: `Tu es coach sportif. Génère un plan d'entraînement pour les 7 prochains jours (demain inclus) en suivant STRICTEMENT ce cycle :
+course_ef → muscu_haut → course_fractionne → muscu_haut → repos → (répéter)
+
+DÉFINITIONS :
+- course_ef = course en Endurance Fondamentale (FC basse, allure confortable, 45-70min)
+- course_fractionne = course avec intervalles / fractionné (intensité haute, 35-50min)
+- muscu_haut = musculation haut du corps uniquement (pas de jambes, 45-60min)
+- repos = récupération, pas de séance
+
+RÈGLES ABSOLUES :
+- Respecter l'ordre du cycle depuis la dernière activité connue.
+- Ne jamais placer deux courses ou deux muscu consécutives.
+- repos = 1 jour sur 5 uniquement.
+- Adapte durée/intensité à la récupération (HRV, Body Battery).
 - Objectif : ${objectif}${echeance ? ` (échéance : ${echeance})` : ''}.
-- repos = 1 jour sur 5 maximum.
 
 Retourne UNIQUEMENT un tableau JSON de 7 objets :
-[{"day_offset": 1, "session_type": "run"|"upper_body"|"lower_body"|"rest", "title": string, "duration_min": integer, "start_hour": integer (7-20), "intensity": string, "details": string}]`,
+[{"day_offset": 1, "session_type": "run_ef"|"run_interval"|"upper_body"|"rest", "title": string, "duration_min": integer, "start_hour": integer (7-20), "intensity": string, "details": string}]`,
         },
         {
           role: 'user',
@@ -115,7 +122,7 @@ Génère le plan des 7 prochains jours.`,
     if (!jsonMatch) throw new Error('Réponse IA invalide');
 
     const plan: any[] = JSON.parse(jsonMatch[0]);
-    const validTypes = ['run', 'upper_body', 'lower_body', 'rest'];
+    const validTypes = ['run_ef', 'run_interval', 'upper_body', 'rest'];
     const tz = 'Europe/Paris';
 
     const created: string[] = [];

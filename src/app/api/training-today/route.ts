@@ -32,13 +32,11 @@ export async function GET() {
 
     const RUNNING_TYPES = ['running', 'trail_running', 'treadmill_running', 'indoor_running', 'track_running'];
     const STRENGTH_UPPER = ['strength_training', 'weight_training', 'functional_training', 'gym_activities', 'fitness_equipment', 'bouldering', 'indoor_climbing'];
-    const STRENGTH_LOWER = ['cycling', 'leg_press', 'lower_body', 'indoor_cycling', 'virtual_ride'];
 
     const fmt = (a: any) => {
       const date = a.start_time.substring(0, 10);
       const type = RUNNING_TYPES.includes(a.activity_type) ? 'course'
         : STRENGTH_UPPER.includes(a.activity_type) ? 'muscu_haut'
-        : STRENGTH_LOWER.includes(a.activity_type) ? 'muscu_bas'
         : a.activity_type;
       const km = a.distance_m ? ` ${(a.distance_m / 1000).toFixed(1)}km` : '';
       const dur = a.duration_s ? ` ${Math.round(a.duration_s / 60)}min` : '';
@@ -66,24 +64,30 @@ export async function GET() {
         {
           role: 'system',
           content: `Tu es le coach de ${name}. Détermine la séance du jour en suivant STRICTEMENT ce cycle :
-course → muscu_haut → course → muscu_bas → repos → (répéter)
+course_ef → muscu_haut → course_fractionne → muscu_haut → repos → (répéter)
+
+DÉFINITIONS :
+- course_ef = course en Endurance Fondamentale (allure confortable, FC basse)
+- course_fractionne = course avec intervalles / fractionné (intensité haute)
+- muscu_haut = musculation haut du corps uniquement
+- repos = jour de récupération, pas de séance
 
 RÈGLE ABSOLUE : regarde la DERNIÈRE activité dans la liste (date la plus récente). La séance d'aujourd'hui est OBLIGATOIREMENT la suivante dans le cycle :
-- Si dernière = course → aujourd'hui = muscu_haut
-- Si dernière = muscu_haut → aujourd'hui = course
-- Si dernière = muscu_bas → aujourd'hui = repos OU course selon nb séances
-- Si dernière = repos → aujourd'hui = course
-NE JAMAIS répéter deux fois la même séance consécutive.
+- Si dernière = course (peu importe le type) → aujourd'hui = muscu_haut
+- Si dernière = muscu_haut et avant-avant-dernière = course_ef → aujourd'hui = course_fractionne
+- Si dernière = muscu_haut et avant-avant-dernière = course_fractionne → aujourd'hui = repos
+- Si dernière = repos → aujourd'hui = course_ef
+NE JAMAIS faire deux courses ou deux muscu consécutives.
 
 Adapte uniquement la durée/intensité selon la récupération (HRV, Body Battery).
 Objectif : ${objectif}${echeance ? ` (échéance : ${echeance})` : ''}.
 
 Retourne UNIQUEMENT un JSON valide :
-- session_type : "run" | "upper_body" | "lower_body" | "rest"
+- session_type : "run_ef" | "run_interval" | "upper_body" | "rest"
 - title : string
 - duration_min : integer
 - intensity : string
-- details : string (1-2 phrases concrètes)
+- details : string (1-2 phrases concrètes avec allures ou exercices)
 - reason : string (1 phrase, mentionne la dernière séance et le cycle)`,
         },
         {
@@ -107,7 +111,7 @@ Quelle est la prochaine séance dans le cycle ?`,
 
     const plan = JSON.parse(jsonMatch[0]);
 
-    const validTypes = ['run', 'upper_body', 'lower_body', 'rest'];
+    const validTypes = ['run_ef', 'run_interval', 'upper_body', 'rest'];
     return NextResponse.json({
       ok: true,
       session_type: validTypes.includes(plan.session_type) ? plan.session_type : 'rest',
